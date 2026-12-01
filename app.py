@@ -1,104 +1,483 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
 
-# ==========================================
-# APLIKASI KLASIFIKASI CYBERBULLYING
-# UAS BIG DATA DAN MACHINE LEARNING - KELOMPOK 5
-# ==========================================
+# =====================================================
+# CYBERBULLYING TWEET CLASSIFIER - KELOMPOK 5
+# =====================================================
 
 st.set_page_config(
     page_title="Cyberbullying Tweet Classifier",
     page_icon="🛡️",
-    layout="centered"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
-st.title("🛡️ Cyberbullying Tweet Classifier")
-st.write(
-    "Aplikasi ini memprediksi kategori cyberbullying berdasarkan teks tweet "
-    "menggunakan model Machine Learning yang telah dilatih."
+# ================= CSS DESIGN =================
+
+st.markdown("""
+<style>
+.stApp {
+    background: #f4f7fb;
+}
+.block-container {
+    max-width: 1120px;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+.hero {
+    background: linear-gradient(120deg, #142b4a, #245b83, #268c91);
+    padding: 30px 34px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 22px;
+    box-shadow: 0 12px 28px rgba(20,43,74,.14);
+}
+.hero-kicker {
+    color: #c7e9ef;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+.hero h1 {
+    color: white;
+    font-size: 2.25rem;
+    margin: 0 0 10px 0;
+    font-weight: 800;
+}
+.hero p {
+    color: #edf7fa;
+    font-size: 1.02rem;
+    line-height: 1.6;
+}
+.info-card {
+    background: white;
+    border: 1px solid #e5ebf2;
+    border-radius: 16px;
+    padding: 18px 20px;
+    min-height: 118px;
+    box-shadow: 0 4px 14px rgba(25,50,80,.04);
+}
+.card-title {
+    color: #193653;
+    font-weight: 750;
+    font-size: 1rem;
+    margin-bottom: 7px;
+}
+.card-text {
+    color: #617286;
+    font-size: .92rem;
+    line-height: 1.5;
+}
+.section-title {
+    color: #193653;
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin: 8px 0 4px 0;
+}
+.section-subtitle {
+    color: #6b7b8d;
+    font-size: .94rem;
+    margin-bottom: 14px;
+}
+.result-card {
+    background: white;
+    border: 1px solid #dce8ed;
+    border-left: 6px solid #168b83;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 22px rgba(25,50,80,.06);
+    margin: 12px 0 18px 0;
+}
+.result-label {
+    color: #6a7a8c;
+    font-size: .82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.result-name {
+    color: #173653;
+    font-size: 1.65rem;
+    font-weight: 850;
+    margin: 5px 0;
+}
+.result-description {
+    color: #647589;
+    font-size: .95rem;
+}
+.small-note {
+    color: #728195;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+div.stButton > button,
+div[data-testid="stFormSubmitButton"] > button {
+    border-radius: 11px;
+    min-height: 46px;
+    font-weight: 750;
+    border: 0;
+    background: linear-gradient(90deg, #176b83, #168b83);
+    color: white;
+}
+div.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {
+    color: white;
+    border: 0;
+    background: linear-gradient(90deg, #12566c, #11756f);
+}
+div[data-testid="stTextArea"] textarea {
+    border-radius: 12px;
+    border: 1px solid #d5dee8;
+    background: white;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# ================= KATEGORI =================
+
+CATEGORY_INFO = {
+    "age": {
+        "name": "Cyberbullying terkait usia",
+        "description": "Tweet yang menyerang atau merendahkan seseorang berdasarkan usia."
+    },
+    "ethnicity": {
+        "name": "Cyberbullying terkait etnis",
+        "description": "Tweet yang menyerang seseorang atau kelompok berdasarkan etnis."
+    },
+    "gender": {
+        "name": "Cyberbullying terkait gender",
+        "description": "Tweet yang menyerang atau merendahkan berdasarkan gender."
+    },
+    "not_cyberbullying": {
+        "name": "Tidak terindikasi cyberbullying",
+        "description": "Tweet yang diprediksi tidak termasuk kategori cyberbullying."
+    },
+    "other_cyberbullying": {
+        "name": "Cyberbullying kategori lainnya",
+        "description": "Tweet cyberbullying yang tidak termasuk kategori khusus lainnya."
+    },
+    "religion": {
+        "name": "Cyberbullying terkait agama",
+        "description": "Tweet yang menyerang atau merendahkan seseorang berdasarkan agama."
+    }
+}
+
+
+def get_category_info(label):
+    key = str(label).strip().lower()
+
+    return CATEGORY_INFO.get(
+        key,
+        {
+            "name": str(label).replace("_", " ").title(),
+            "description": "Kategori sesuai label yang dipelajari model."
+        }
+    )
+
+
+# ================= HEADER =================
+
+st.markdown("""
+<div class="hero">
+    <div class="hero-kicker">
+        PROJECT UAS • BIG DATA & MACHINE LEARNING • KELOMPOK 5
+    </div>
+    <h1>🛡️ Cyberbullying Tweet Classifier</h1>
+    <p>
+        Analisis teks tweet menggunakan model Machine Learning
+        untuk memprediksi salah satu dari enam kategori cyberbullying.
+        Masukkan tweet berbahasa Inggris, lalu tekan tombol prediksi.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ================= INFORMASI =================
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.markdown("""
+    <div class="info-card">
+        <div class="card-title">📝 Input Teks</div>
+        <div class="card-text">
+            Masukkan satu teks tweet dalam bahasa Inggris untuk dianalisis.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+    st.markdown("""
+    <div class="info-card">
+        <div class="card-title">⚙️ Metode</div>
+        <div class="card-text">
+            Teks diproses menggunakan TF-IDF dan model klasifikasi yang telah dilatih.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col3:
+    st.markdown("""
+    <div class="info-card">
+        <div class="card-title">📊 Hasil Prediksi</div>
+        <div class="card-text">
+            Aplikasi menampilkan kategori prediksi dan skor setiap kategori.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# ================= LOAD MODEL =================
+
+MODEL_PATH = (
+    Path(__file__).resolve().parent
+    / "best_cyberbullying_pipeline.joblib"
 )
 
-st.info(
-    "Masukkan teks tweet untuk mengetahui kategori yang diprediksi oleh model. "
-    "Model mengikuti enam label yang tersedia pada dataset Kelompok 5."
-)
-
-MODEL_PATH = Path(__file__).resolve().parent / "best_cyberbullying_pipeline.joblib"
 
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_PATH)
 
+
 try:
     model = load_model()
+
 except FileNotFoundError:
     st.error(
-        "File model tidak ditemukan. Pastikan "
-        "'best_cyberbullying_pipeline.joblib' berada dalam folder repository "
-        "yang sama dengan app.py."
+        "File model tidak ditemukan. Pastikan file "
+        "best_cyberbullying_pipeline.joblib berada "
+        "dalam folder yang sama dengan app.py."
     )
     st.stop()
-except Exception as e:
-    st.error(f"Model gagal dimuat: {e}")
+
+except Exception as error:
+    st.error(f"Model gagal dimuat: {error}")
     st.stop()
 
-tweet = st.text_area(
-    "Masukkan teks tweet:",
-    placeholder="Contoh: People should respect each other regardless of their background.",
-    height=150
+
+# ================= INPUT TWEET =================
+
+st.write("")
+
+st.markdown(
+    '<div class="section-title">Coba Analisis Sebuah Tweet</div>',
+    unsafe_allow_html=True
 )
 
-if st.button("Prediksi Kategori", type="primary", use_container_width=True):
-    if not tweet.strip():
-        st.warning("Masukkan teks tweet terlebih dahulu.")
+st.markdown(
+    '<div class="section-subtitle">'
+    'Tuliskan teks tweet berbahasa Inggris pada kotak berikut.'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+
+# ================= CONTOH TWEET =================
+
+with st.expander("Lihat contoh teks untuk pengujian"):
+
+    st.markdown("**Contoh tweet netral:**")
+
+    st.code(
+        "Everyone deserves respect and kindness. "
+        "We should treat each other equally.",
+        language=None
+    )
+
+    st.markdown("**Contoh tweet yang mengandung hinaan:**")
+
+    st.code(
+        "You are useless and nobody wants to listen to you.",
+        language=None
+    )
+
+    st.caption(
+        "Contoh hanya untuk pengujian. "
+        "Hasil kategori ditentukan oleh model."
+    )
+
+
+# ================= FORM PREDIKSI =================
+
+with st.form("tweet_prediction_form"):
+
+    tweet = st.text_area(
+        "Teks Tweet (English)",
+        placeholder=(
+            "Example: People should respect each other "
+            "regardless of their background..."
+        ),
+        height=155,
+        max_chars=5000,
+        help="Masukkan tweet berbahasa Inggris. Maksimal 5.000 karakter."
+    )
+
+    submitted = st.form_submit_button(
+        "🔍 Prediksi Kategori Tweet",
+        use_container_width=True
+    )
+
+
+# ================= PROSES PREDIKSI =================
+
+if submitted:
+
+    if not tweet or not tweet.strip():
+
+        st.warning(
+            "Masukkan teks tweet terlebih dahulu sebelum melakukan prediksi."
+        )
+
     else:
-        # Pipeline pada notebook Kelompok 5 menerima DataFrame
-        # dengan nama kolom 'tweet_text'.
-        input_data = pd.DataFrame({"tweet_text": [tweet.strip()]})
+
+        input_data = pd.DataFrame({
+            "tweet_text": [tweet.strip()]
+        })
 
         try:
+
             prediction = model.predict(input_data)[0]
 
-            st.success("Prediksi berhasil dilakukan.")
-            st.subheader("Hasil Klasifikasi")
-            st.markdown(f"## {prediction}")
+            category = get_category_info(prediction)
 
-            # Kelima algoritma yang digunakan di notebook mendukung
-            # predict_proba, sehingga probabilitas dapat ditampilkan.
+            st.markdown("---")
+
+            st.markdown(
+                '<div class="section-title">Hasil Analisis</div>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                f"""
+                <div class="result-card">
+                    <div class="result-label">
+                        Kategori yang Diprediksi
+                    </div>
+                    <div class="result-name">
+                        {category["name"]}
+                    </div>
+                    <div class="result-description">
+                        {category["description"]}
+                    </div>
+                    <div class="small-note" style="margin-top:10px;">
+                        Label dataset: <b>{str(prediction)}</b>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+
+            # ================= PROBABILITAS =================
+
             if hasattr(model, "predict_proba"):
+
                 probabilities = model.predict_proba(input_data)[0]
-                classifier = model.named_steps["classifier"]
-                classes = classifier.classes_
+
+                if (
+                    hasattr(model, "named_steps")
+                    and "classifier" in model.named_steps
+                ):
+
+                    classes = model.named_steps["classifier"].classes_
+
+                elif hasattr(model, "classes_"):
+
+                    classes = model.classes_
+
+                else:
+
+                    classes = [
+                        str(i) for i in range(len(probabilities))
+                    ]
+
 
                 result = pd.DataFrame({
-                    "Kategori": classes,
-                    "Probabilitas (%)": probabilities * 100
+                    "label": classes,
+                    "score": probabilities
                 }).sort_values(
-                    "Probabilitas (%)",
+                    "score",
                     ascending=False
                 )
 
-                st.subheader("Probabilitas Setiap Kategori")
-                st.dataframe(
-                    result.style.format({"Probabilitas (%)": "{:.2f}%"}),
-                    use_container_width=True,
-                    hide_index=True
+
+                st.markdown(
+                    "#### Skor Prediksi Setiap Kategori"
                 )
 
-                chart_data = result.set_index("Kategori")[
-                    ["Probabilitas (%)"]
-                ]
-                st.bar_chart(chart_data)
+                st.caption(
+                    "Skor menunjukkan probabilitas keluaran model, "
+                    "bukan kepastian mutlak."
+                )
 
-        except Exception as e:
-            st.error(f"Terjadi kesalahan saat melakukan prediksi: {e}")
 
-st.divider()
-st.caption("Project UAS Big Data dan Machine Learning | Kelompok 5")
-st.caption("Metode: TF-IDF dan Multiclass Classification")
-st.caption(
-    "Catatan: hasil prediksi mengikuti pola dan label pada dataset, "
-    "bukan penilaian mutlak terhadap konteks sosial suatu tweet."
-)
+                for _, row in result.iterrows():
+
+                    info = get_category_info(row["label"])
+
+                    score = float(row["score"])
+
+                    col_name, col_score = st.columns([5, 1])
+
+                    with col_name:
+
+                        st.markdown(
+                            f"**{info['name']}**"
+                        )
+
+                        st.progress(
+                            max(0.0, min(score, 1.0))
+                        )
+
+                    with col_score:
+
+                        st.markdown(
+                            f"**{score * 100:.1f}%**"
+                        )
+
+
+            st.info(
+                "Catatan: hasil merupakan prediksi otomatis berdasarkan "
+                "pola pada dataset pelatihan. Gunakan hasil sebagai "
+                "bantuan analisis, bukan penilaian mutlak."
+            )
+
+
+        except Exception as error:
+
+            st.error(
+                f"Prediksi gagal dilakukan: {error}"
+            )
+
+
+# ================= FOOTER =================
+
+st.markdown("---")
+
+footer_left, footer_right = st.columns([3, 1])
+
+with footer_left:
+
+    st.markdown(
+        "**Kelompok 5 — Big Data dan Machine Learning**  \n"
+        "<span class='small-note'>"
+        "Multiclass Classification • TF-IDF • "
+        "Cyberbullying Tweets Dataset"
+        "</span>",
+        unsafe_allow_html=True
+    )
+
+with footer_right:
+
+    st.markdown(
+        "<div style='text-align:right;color:#718096;"
+        "font-size:0.82rem;'>UAS Project 2026</div>",
+        unsafe_allow_html=True
+    )
