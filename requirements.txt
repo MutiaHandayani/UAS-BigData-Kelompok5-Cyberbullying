@@ -1,0 +1,9 @@
+# Jalankan cell pembuat requirements di Google Colab
+# untuk mengunci versi NumPy, Pandas, SciPy, scikit-learn, dan Joblib
+# sesuai lingkungan saat model best_cyberbullying_pipeline.joblib dilatih.
+streamlit>=1.32,<2.0
+numpy
+pandas
+scipy
+scikit-learn
+joblib
