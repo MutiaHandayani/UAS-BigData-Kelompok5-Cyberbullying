@@ -1,7 +1,9 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+import html
 
 # =====================================================
 # CYBERBULLYING TWEET CLASSIFIER - KELOMPOK 5
@@ -21,11 +23,13 @@ st.markdown("""
 .stApp {
     background: #F5F0E6;
 }
+
 .block-container {
     max-width: 1120px;
     padding-top: 2rem;
     padding-bottom: 2rem;
 }
+
 .hero {
     background: linear-gradient(120deg, #514333, #806B52, #B49A79);
     padding: 30px 34px;
@@ -34,6 +38,7 @@ st.markdown("""
     margin-bottom: 22px;
     box-shadow: 0 12px 28px rgba(81,67,51,.14);
 }
+
 .hero-kicker {
     color: #E8DCC8;
     font-size: .82rem;
@@ -42,17 +47,20 @@ st.markdown("""
     text-transform: uppercase;
     margin-bottom: 8px;
 }
+
 .hero h1 {
     color: white;
     font-size: 2.25rem;
     margin: 0 0 10px 0;
     font-weight: 800;
 }
+
 .hero p {
     color: #F5EDE0;
     font-size: 1.02rem;
     line-height: 1.6;
 }
+
 .info-card {
     background: #FFFCF7;
     border: 1px solid #E7DCCB;
@@ -61,28 +69,33 @@ st.markdown("""
     min-height: 118px;
     box-shadow: 0 4px 14px rgba(81,67,51,.05);
 }
+
 .card-title {
     color: #514333;
     font-weight: 750;
     font-size: 1rem;
     margin-bottom: 7px;
 }
+
 .card-text {
     color: #897A66;
     font-size: .92rem;
     line-height: 1.5;
 }
+
 .section-title {
     color: #514333;
     font-size: 1.35rem;
     font-weight: 800;
     margin: 8px 0 4px 0;
 }
+
 .section-subtitle {
     color: #8A7B68;
     font-size: .94rem;
     margin-bottom: 14px;
 }
+
 .result-card {
     background: #FFFCF7;
     border: 1px solid #E7DCCB;
@@ -92,6 +105,7 @@ st.markdown("""
     box-shadow: 0 8px 22px rgba(81,67,51,.06);
     margin: 12px 0 18px 0;
 }
+
 .result-label {
     color: #9B8364;
     font-size: .82rem;
@@ -99,21 +113,27 @@ st.markdown("""
     text-transform: uppercase;
     letter-spacing: 1px;
 }
+
 .result-name {
     color: #514333;
     font-size: 1.65rem;
     font-weight: 850;
     margin: 5px 0;
 }
+
 .result-description {
     color: #83745F;
     font-size: .95rem;
 }
+
 .small-note {
     color: #92816C;
     font-size: .82rem;
     line-height: 1.5;
 }
+
+/* BUTTON */
+
 div.stButton > button,
 div[data-testid="stFormSubmitButton"] > button {
     border-radius: 11px;
@@ -123,17 +143,56 @@ div[data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(90deg, #A88B68, #806B52);
     color: white;
 }
+
 div.stButton > button:hover,
 div[data-testid="stFormSubmitButton"] > button:hover {
     color: white;
     border: 0;
     background: linear-gradient(90deg, #806B52, #66533E);
 }
+
+/* TEXT AREA */
+
 div[data-testid="stTextArea"] textarea {
     border-radius: 12px;
     border: 1px solid #D9CCBA;
     background: #FFFCF7;
+    color: #514333;
 }
+
+/* INTERACTIVE INFORMATION */
+
+div[data-testid="stExpander"] {
+    background: #FFFCF7;
+    border: 1px solid #E7DCCB;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(81,67,51,.05);
+    overflow: hidden;
+}
+
+div[data-testid="stExpander"] summary {
+    color: #514333;
+    font-weight: 750;
+    padding: 12px 14px;
+}
+
+div[data-testid="stExpander"] summary:hover {
+    color: #806B52;
+}
+
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    color: #897A66;
+    padding: 0 14px 14px 14px;
+}
+
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] p {
+    line-height: 1.6;
+}
+
+div[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -187,7 +246,9 @@ st.markdown("""
     <div class="hero-kicker">
         PROJECT UAS • BIG DATA & MACHINE LEARNING • KELOMPOK 5
     </div>
+
     <h1>🛡️ Cyberbullying Tweet Classifier</h1>
+
     <p>
         Analisis teks tweet menggunakan model Machine Learning
         untuk memprediksi salah satu dari enam kategori cyberbullying.
@@ -197,39 +258,73 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ================= INFORMASI =================
+# ================= INFORMASI INTERAKTIF =================
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3 = st.columns(3, gap="medium")
 
 with col1:
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">📝 Input Teks</div>
-        <div class="card-text">
-            Masukkan satu teks tweet dalam bahasa Inggris untuk dianalisis.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("📝 Input Teks", expanded=False):
+
+        st.markdown("### Memasukkan Tweet")
+
+        st.write(
+            "Bagian ini digunakan untuk memasukkan teks tweet "
+            "berbahasa Inggris yang ingin dianalisis oleh sistem."
+        )
+
+        st.markdown("""
+        **Cara menggunakan:**
+
+        1. Masukkan satu teks tweet pada kolom yang tersedia.
+        2. Gunakan teks berbahasa Inggris.
+        3. Tekan tombol **Prediksi Kategori Tweet**.
+        """)
+
+        st.info(
+            "Maksimal teks yang dapat dimasukkan adalah 5.000 karakter."
+        )
+
 
 with col2:
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">⚙️ Metode</div>
-        <div class="card-text">
-            Teks diproses menggunakan TF-IDF dan model klasifikasi yang telah dilatih.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("⚙️ Metode", expanded=False):
+
+        st.markdown("### Metode Klasifikasi")
+
+        st.write(
+            "Sistem menggunakan TF-IDF untuk mengubah teks menjadi "
+            "representasi numerik agar dapat diproses oleh model."
+        )
+
+        st.write(
+            "Selanjutnya, model Logistic Regression yang telah dilatih "
+            "mengklasifikasikan tweet ke dalam salah satu dari enam kategori."
+        )
+
+        st.info(
+            "Model yang digunakan merupakan model hasil pelatihan "
+            "pada dataset Cyberbullying Kelompok 5."
+        )
+
 
 with col3:
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">📊 Hasil Prediksi</div>
-        <div class="card-text">
-            Aplikasi menampilkan kategori prediksi dan skor setiap kategori.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("📊 Hasil Prediksi", expanded=False):
+
+        st.markdown("### Membaca Hasil")
+
+        st.write(
+            "Setelah tombol prediksi ditekan, aplikasi menampilkan "
+            "kategori yang dipilih oleh model beserta penjelasannya."
+        )
+
+        st.write(
+            "Jika model mendukung prediksi probabilitas, aplikasi juga "
+            "menampilkan skor untuk masing-masing dari enam kategori."
+        )
+
+        st.info(
+            "Persentase merupakan probabilitas keluaran model, "
+            "bukan kepastian mutlak bahwa suatu tweet termasuk kategori tersebut."
+        )
 
 
 # ================= LOAD MODEL =================
@@ -280,7 +375,7 @@ st.markdown(
 
 # ================= CONTOH TWEET =================
 
-with st.expander("Lihat contoh teks untuk pengujian"):
+with st.expander("💡 Lihat contoh teks untuk pengujian"):
 
     st.markdown("**Contoh tweet netral:**")
 
@@ -353,20 +448,27 @@ if submitted:
                 unsafe_allow_html=True
             )
 
+            safe_name = html.escape(category["name"])
+            safe_description = html.escape(category["description"])
+            safe_prediction = html.escape(str(prediction))
+
             st.markdown(
                 f"""
                 <div class="result-card">
                     <div class="result-label">
                         Kategori yang Diprediksi
                     </div>
+
                     <div class="result-name">
-                        {category["name"]}
+                        {safe_name}
                     </div>
+
                     <div class="result-description">
-                        {category["description"]}
+                        {safe_description}
                     </div>
+
                     <div class="small-note" style="margin-top:10px;">
-                        Label dataset: <b>{str(prediction)}</b>
+                        Label dataset: <b>{safe_prediction}</b>
                     </div>
                 </div>
                 """,
