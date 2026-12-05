@@ -15,267 +15,191 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# =====================================================
-# CSS DESIGN - MINIMALIST BEIGE AESTHETIC
-# =====================================================
+# ================= CSS DESIGN =================
 
 st.markdown("""
 <style>
 
-/* BACKGROUND */
-
 .stApp {
-    background: #F5F1E9;
-    color: #514638;
+    background: #F5F0E6;
 }
 
 .block-container {
     max-width: 1120px;
     padding-top: 2rem;
-    padding-bottom: 2.5rem;
+    padding-bottom: 2rem;
 }
 
-/* HEADER */
-
 .hero {
-    background: linear-gradient(
-        120deg,
-        #554637 0%,
-        #806D56 55%,
-        #B49B7B 100%
-    );
-    padding: 34px 36px;
+    background: linear-gradient(120deg, #514333, #806B52, #B49A79);
+    padding: 30px 34px;
     border-radius: 22px;
     color: white;
-    margin-bottom: 26px;
-    box-shadow: 0 12px 30px rgba(81,67,51,.12);
+    margin-bottom: 22px;
+    box-shadow: 0 12px 28px rgba(81,67,51,.14);
 }
 
 .hero-kicker {
-    color: #E9DDCB;
-    font-size: .78rem;
-    font-weight: 750;
-    letter-spacing: 1.7px;
+    color: #E8DCC8;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .hero h1 {
-    color: #FFFCF7;
-    font-size: 2.3rem;
-    margin: 0 0 12px 0;
+    color: white;
+    font-size: 2.25rem;
+    margin: 0 0 10px 0;
     font-weight: 800;
-    letter-spacing: -.6px;
 }
 
 .hero p {
-    color: #F5EDE2;
-    font-size: 1rem;
-    line-height: 1.8;
-    margin-bottom: 0;
-    max-width: 900px;
-}
-
-/* INFORMATION CARDS */
-
-div[data-testid="stExpander"] {
-    background: #FFFCF7;
-    border: 1px solid #E8DECF;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 5px 18px rgba(81,67,51,.055);
-    margin-bottom: 12px;
-    transition: all .2s ease;
-}
-
-div[data-testid="stExpander"]:hover {
-    border-color: #C7B397;
-    box-shadow: 0 9px 23px rgba(81,67,51,.09);
-}
-
-/* CARD HEADER */
-
-div[data-testid="stExpander"] details summary {
-    background: #FFFCF7;
-    padding: 19px 20px;
-    min-height: 125px;
-    display: flex;
-    align-items: center;
-    color: #514638;
-    transition: background .2s ease;
-}
-
-div[data-testid="stExpander"] details summary:hover {
-    background: #F7F1E7;
-}
-
-/* CARD TITLE */
-
-div[data-testid="stExpander"] details summary p:first-child {
-    color: #514638;
-    font-size: 1.04rem;
-    font-weight: 800;
-    margin-bottom: 9px;
-}
-
-/* CARD DESCRIPTION */
-
-div[data-testid="stExpander"] details summary p:last-child {
-    color: #8B7C68;
-    font-size: .91rem;
-    font-weight: 400;
+    color: #F5EDE0;
+    font-size: 1.02rem;
     line-height: 1.6;
-    margin-bottom: 0;
 }
 
-/* OPEN CARD */
-
-div[data-testid="stExpander"] details[open] summary {
-    background: #F2EBDD;
-    border-bottom: 1px solid #E8DECF;
-}
-
-div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+.info-card {
     background: #FFFCF7;
-    color: #766957;
-    padding: 18px 21px 20px;
-    line-height: 1.7;
+    border: 1px solid #E7DCCB;
+    border-radius: 16px;
+    padding: 18px 20px;
+    min-height: 118px;
+    box-shadow: 0 4px 14px rgba(81,67,51,.05);
 }
 
-div[data-testid="stExpander"] [data-testid="stExpanderDetails"] h3 {
-    color: #514638;
-    font-size: 1.1rem;
+.card-title {
+    color: #514333;
+    font-weight: 750;
+    font-size: 1rem;
+    margin-bottom: 7px;
 }
 
-div[data-testid="stExpander"] [data-testid="stExpanderDetails"] p {
-    color: #766957;
-    line-height: 1.7;
+.card-text {
+    color: #897A66;
+    font-size: .92rem;
+    line-height: 1.5;
 }
-
-/* SECTION TITLE */
 
 .section-title {
-    color: #514638;
-    font-size: 1.4rem;
+    color: #514333;
+    font-size: 1.35rem;
     font-weight: 800;
-    margin: 30px 0 5px 0;
-    letter-spacing: -.3px;
+    margin: 8px 0 4px 0;
 }
 
 .section-subtitle {
-    color: #8B7C68;
+    color: #8A7B68;
     font-size: .94rem;
-    margin-bottom: 17px;
+    margin-bottom: 14px;
 }
-
-/* INPUT TEXT */
-
-div[data-testid="stTextArea"] textarea {
-    background: #FFFCF7;
-    border: 1px solid #DED2C0;
-    border-radius: 13px;
-    color: #514638;
-    padding: 15px;
-    line-height: 1.6;
-}
-
-div[data-testid="stTextArea"] textarea:focus {
-    border-color: #A88B68;
-    box-shadow: 0 0 0 1px #A88B68;
-}
-
-/* PREDICTION BUTTON */
-
-div[data-testid="stFormSubmitButton"] > button {
-    background: linear-gradient(90deg, #A88B68, #806B52);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    min-height: 48px;
-    font-size: .98rem;
-    font-weight: 750;
-    transition: all .2s ease;
-}
-
-div[data-testid="stFormSubmitButton"] > button:hover {
-    background: linear-gradient(90deg, #806B52, #66533E);
-    color: white;
-    border: none;
-    box-shadow: 0 5px 14px rgba(81,67,51,.15);
-}
-
-/* RESULT CARD */
 
 .result-card {
     background: #FFFCF7;
-    border: 1px solid #E8DECF;
+    border: 1px solid #E7DCCB;
     border-left: 6px solid #A88B68;
-    border-radius: 17px;
-    padding: 23px 25px;
-    box-shadow: 0 7px 20px rgba(81,67,51,.06);
-    margin: 15px 0 20px 0;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 22px rgba(81,67,51,.06);
+    margin: 12px 0 18px 0;
 }
 
 .result-label {
-    color: #A08767;
-    font-size: .8rem;
-    font-weight: 750;
+    color: #9B8364;
+    font-size: .82rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1.3px;
+    letter-spacing: 1px;
 }
 
 .result-name {
-    color: #514638;
-    font-size: 1.7rem;
+    color: #514333;
+    font-size: 1.65rem;
     font-weight: 850;
-    margin: 8px 0;
+    margin: 5px 0;
 }
 
 .result-description {
-    color: #837560;
-    font-size: .96rem;
-    line-height: 1.6;
+    color: #83745F;
+    font-size: .95rem;
 }
 
 .small-note {
     color: #92816C;
     font-size: .82rem;
+    line-height: 1.5;
+}
+
+div.stButton > button,
+div[data-testid="stFormSubmitButton"] > button {
+    border-radius: 11px;
+    min-height: 46px;
+    font-weight: 750;
+    border: 0;
+    background: linear-gradient(90deg, #A88B68, #806B52);
+    color: white;
+}
+
+div.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {
+    color: white;
+    border: 0;
+    background: linear-gradient(90deg, #806B52, #66533E);
+}
+
+div[data-testid="stTextArea"] textarea {
+    border-radius: 12px;
+    border: 1px solid #D9CCBA;
+    background: #FFFCF7;
+}
+
+/* ================= KARTU BISA DIKLIK ================= */
+
+div[data-testid="stExpander"] {
+    background: #FFFCF7;
+    border: 1px solid #E7DCCB;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(81,67,51,.05);
+    margin-bottom: 12px;
+}
+
+div[data-testid="stExpander"] details summary {
+    background: #FFFCF7;
+    color: #514333;
+    padding: 18px 20px;
+    min-height: 118px;
+    font-weight: 700;
+}
+
+div[data-testid="stExpander"] details summary p {
+    color: #897A66;
+    line-height: 1.5;
+}
+
+div[data-testid="stExpander"] details[open] summary {
+    background: #F0E7D9;
+    border-bottom: 1px solid #E7DCCB;
+}
+
+div[data-testid="stExpander"] [data-testid="stExpanderDetails"] {
+    background: #FFFCF7;
+    color: #897A66;
+    padding: 15px 20px;
     line-height: 1.6;
 }
 
-/* PROGRESS BAR */
-
-div[data-testid="stProgress"] > div {
-    background: #EDE4D7;
-    border-radius: 20px;
-}
-
-div[data-testid="stProgress"] > div > div {
-    background: #A88B68;
-    border-radius: 20px;
-}
-
-/* ALERTS */
-
-div[data-testid="stAlert"] {
-    border-radius: 12px;
-}
-
-/* FOOTER */
-
-hr {
-    border-color: #E7DCCB;
-    margin-top: 30px;
-    margin-bottom: 20px;
+div[data-testid="stExpander"] details summary:hover {
+    background: #F5EEE3;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
 
-# =====================================================
-# KATEGORI DATASET
-# =====================================================
+# ================= KATEGORI =================
 
 CATEGORY_INFO = {
     "age": {
@@ -317,37 +241,29 @@ def get_category_info(label):
     )
 
 
-# =====================================================
-# HEADER
-# =====================================================
+# ================= HEADER =================
 
 st.markdown("""
 <div class="hero">
-
     <div class="hero-kicker">
         PROJECT UAS • BIG DATA & MACHINE LEARNING • KELOMPOK 5
     </div>
-
     <h1>🛡️ Cyberbullying Tweet Classifier</h1>
-
     <p>
         Analisis teks tweet menggunakan model Machine Learning
         untuk memprediksi salah satu dari enam kategori cyberbullying.
         Masukkan tweet berbahasa Inggris, lalu tekan tombol prediksi.
     </p>
-
 </div>
 """, unsafe_allow_html=True)
 
 
-# =====================================================
-# TIGA KARTU INFORMASI INTERAKTIF
-# =====================================================
+# ================= INFORMASI INTERAKTIF =================
 
-col1, col2, col3 = st.columns(3, gap="large")
+col1, col2, col3 = st.columns(3)
 
 
-# ---------------- INPUT TEKS ----------------
+# ----------- KARTU 1: INPUT TEKS -----------
 
 with col1:
 
@@ -359,23 +275,23 @@ with col1:
         st.markdown("### 📝 Input Teks")
 
         st.write(
-            "Fitur ini digunakan untuk memasukkan teks tweet "
-            "berbahasa Inggris yang ingin dianalisis oleh sistem."
+            "Bagian ini digunakan untuk memasukkan teks tweet "
+            "berbahasa Inggris yang ingin dianalisis oleh aplikasi."
         )
 
         st.markdown("**Cara menggunakan:**")
 
-        st.write("1. Masukkan teks tweet pada kotak input.")
-        st.write("2. Pastikan teks menggunakan bahasa Inggris.")
-        st.write("3. Tekan tombol Prediksi Kategori Tweet.")
+        st.write("1. Masukkan teks tweet pada kolom input.")
+        st.write("2. Gunakan teks berbahasa Inggris.")
+        st.write("3. Klik tombol Prediksi Kategori Tweet.")
 
         st.info(
-            "Sistem akan memproses teks yang dimasukkan "
+            "Teks yang dimasukkan akan diproses oleh sistem "
             "untuk menentukan kategori cyberbullying."
         )
 
 
-# ---------------- METODE ----------------
+# ----------- KARTU 2: METODE -----------
 
 with col2:
 
@@ -387,8 +303,8 @@ with col2:
         st.markdown("### ⚙️ Metode Klasifikasi")
 
         st.write(
-            "Aplikasi menggunakan pengolahan teks dan algoritma "
-            "Machine Learning untuk melakukan klasifikasi."
+            "Aplikasi menggunakan tahapan pengolahan teks "
+            "dan algoritma Machine Learning untuk melakukan klasifikasi."
         )
 
         st.markdown("**1. TF-IDF**")
@@ -412,7 +328,7 @@ with col2:
         )
 
 
-# ---------------- HASIL PREDIKSI ----------------
+# ----------- KARTU 3: HASIL PREDIKSI -----------
 
 with col3:
 
@@ -450,9 +366,7 @@ with col3:
         )
 
 
-# =====================================================
-# LOAD MODEL
-# =====================================================
+# ================= LOAD MODEL =================
 
 MODEL_PATH = (
     Path(__file__).resolve().parent
@@ -481,9 +395,7 @@ except Exception as error:
     st.stop()
 
 
-# =====================================================
-# INPUT TWEET
-# =====================================================
+# ================= INPUT TWEET =================
 
 st.write("")
 
@@ -500,11 +412,9 @@ st.markdown(
 )
 
 
-# =====================================================
-# CONTOH TWEET
-# =====================================================
+# ================= CONTOH TWEET =================
 
-with st.expander("💡 Lihat contoh teks untuk pengujian"):
+with st.expander("Lihat contoh teks untuk pengujian"):
 
     st.markdown("**Contoh tweet netral:**")
 
@@ -527,9 +437,7 @@ with st.expander("💡 Lihat contoh teks untuk pengujian"):
     )
 
 
-# =====================================================
-# FORM PREDIKSI
-# =====================================================
+# ================= FORM PREDIKSI =================
 
 with st.form("tweet_prediction_form"):
 
@@ -550,9 +458,7 @@ with st.form("tweet_prediction_form"):
     )
 
 
-# =====================================================
-# PROSES PREDIKSI
-# =====================================================
+# ================= PROSES PREDIKSI =================
 
 if submitted:
 
@@ -584,23 +490,18 @@ if submitted:
             st.markdown(
                 f"""
                 <div class="result-card">
-
                     <div class="result-label">
                         Kategori yang Diprediksi
                     </div>
-
                     <div class="result-name">
                         {category["name"]}
                     </div>
-
                     <div class="result-description">
                         {category["description"]}
                     </div>
-
                     <div class="small-note" style="margin-top:10px;">
                         Label dataset: <b>{str(prediction)}</b>
                     </div>
-
                 </div>
                 """,
                 unsafe_allow_html=True
@@ -689,9 +590,7 @@ if submitted:
             )
 
 
-# =====================================================
-# FOOTER
-# =====================================================
+# ================= FOOTER =================
 
 st.markdown("---")
 
