@@ -1,3 +1,17 @@
+import streamlit as st
+import pandas as pd
+import joblib
+from pathlib import Path
+import html
+
+# KONFIGURASI APLIKASI
+st.set_page_config(
+    page_title="Cyberbullying Tweet Classifier",
+    page_icon="🛡️",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
 # ================= INFORMASI INTERAKTIF =================
 
 # CSS khusus tombol detail agar tetap beige
