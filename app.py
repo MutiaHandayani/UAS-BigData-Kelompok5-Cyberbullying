@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
@@ -22,11 +21,13 @@ st.markdown("""
 .stApp {
     background: #F5F0E6;
 }
+
 .block-container {
     max-width: 1120px;
     padding-top: 2rem;
     padding-bottom: 2rem;
 }
+
 .hero {
     background: linear-gradient(120deg, #514333, #806B52, #B49A79);
     padding: 30px 34px;
@@ -35,6 +36,7 @@ st.markdown("""
     margin-bottom: 22px;
     box-shadow: 0 12px 28px rgba(81,67,51,.14);
 }
+
 .hero-kicker {
     color: #E8DCC8;
     font-size: .82rem;
@@ -43,47 +45,72 @@ st.markdown("""
     text-transform: uppercase;
     margin-bottom: 8px;
 }
+
 .hero h1 {
     color: white;
     font-size: 2.25rem;
     margin: 0 0 10px 0;
     font-weight: 800;
 }
+
 .hero p {
     color: #F5EDE0;
     font-size: 1.02rem;
     line-height: 1.6;
 }
-.info-card {
+
+/* KARTU INFORMASI YANG BISA DIKLIK */
+
+div[data-testid="stExpander"] {
     background: #FFFCF7;
     border: 1px solid #E7DCCB;
     border-radius: 16px;
-    padding: 18px 20px;
-    min-height: 118px;
-    box-shadow: 0 4px 14px rgba(81,67,51,.05);
+    box-shadow: 0 4px 14px rgba(81,67,51,.06);
+    overflow: hidden;
+    margin-bottom: 12px;
 }
-.card-title {
+
+div[data-testid="stExpander"] details summary {
+    background: #FFFCF7;
     color: #514333;
     font-weight: 750;
     font-size: 1rem;
-    margin-bottom: 7px;
+    padding: 18px 20px;
 }
-.card-text {
+
+div[data-testid="stExpander"] details[open] summary {
+    background: #F0E7D9;
+    border-bottom: 1px solid #E7DCCB;
+}
+
+div[data-testid="stExpander"] div[data-testid="stExpanderDetails"] {
+    background: #FFFCF7;
     color: #897A66;
-    font-size: .92rem;
-    line-height: 1.5;
+    padding: 12px 20px 18px;
+    line-height: 1.6;
 }
+
+div[data-testid="stExpander"] p {
+    color: #897A66;
+}
+
+/* JUDUL SECTION */
+
 .section-title {
     color: #514333;
     font-size: 1.35rem;
     font-weight: 800;
     margin: 8px 0 4px 0;
 }
+
 .section-subtitle {
     color: #8A7B68;
     font-size: .94rem;
     margin-bottom: 14px;
 }
+
+/* HASIL PREDIKSI */
+
 .result-card {
     background: #FFFCF7;
     border: 1px solid #E7DCCB;
@@ -93,6 +120,7 @@ st.markdown("""
     box-shadow: 0 8px 22px rgba(81,67,51,.06);
     margin: 12px 0 18px 0;
 }
+
 .result-label {
     color: #9B8364;
     font-size: .82rem;
@@ -100,21 +128,27 @@ st.markdown("""
     text-transform: uppercase;
     letter-spacing: 1px;
 }
+
 .result-name {
     color: #514333;
     font-size: 1.65rem;
     font-weight: 850;
     margin: 5px 0;
 }
+
 .result-description {
     color: #83745F;
     font-size: .95rem;
 }
+
 .small-note {
     color: #92816C;
     font-size: .82rem;
     line-height: 1.5;
 }
+
+/* TOMBOL PREDIKSI */
+
 div.stButton > button,
 div[data-testid="stFormSubmitButton"] > button {
     border-radius: 11px;
@@ -124,33 +158,22 @@ div[data-testid="stFormSubmitButton"] > button {
     background: linear-gradient(90deg, #A88B68, #806B52);
     color: white;
 }
+
 div.stButton > button:hover,
 div[data-testid="stFormSubmitButton"] > button:hover {
     color: white;
     border: 0;
     background: linear-gradient(90deg, #806B52, #66533E);
 }
+
+/* INPUT TEXT */
+
 div[data-testid="stTextArea"] textarea {
     border-radius: 12px;
     border: 1px solid #D9CCBA;
     background: #FFFCF7;
 }
 
-/* TOMBOL PENJELASAN */
-div[data-testid="stPopover"] > button {
-    width: 100%;
-    min-height: 38px;
-    background: #F0E7D9;
-    color: #66533E;
-    border: 1px solid #E3D5C2;
-    border-radius: 10px;
-    font-weight: 650;
-}
-div[data-testid="stPopover"] > button:hover {
-    background: #E5D7C3;
-    color: #514333;
-    border-color: #A88B68;
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -204,7 +227,9 @@ st.markdown("""
     <div class="hero-kicker">
         PROJECT UAS • BIG DATA & MACHINE LEARNING • KELOMPOK 5
     </div>
+
     <h1>🛡️ Cyberbullying Tweet Classifier</h1>
+
     <p>
         Analisis teks tweet menggunakan model Machine Learning
         untuk memprediksi salah satu dari enam kategori cyberbullying.
@@ -218,26 +243,18 @@ st.markdown("""
 
 col1, col2, col3 = st.columns(3)
 
-# ----------- KARTU 1: INPUT TEKS -----------
+
+# ----------- INPUT TEKS -----------
 
 with col1:
 
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">📝 Input Teks</div>
-        <div class="card-text">
-            Masukkan satu teks tweet dalam bahasa Inggris untuk dianalisis.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("📝 Input Teks"):
 
-    with st.popover("Lihat Penjelasan", use_container_width=True):
-
-        st.markdown("### 📝 Input Teks")
+        st.markdown("**Masukkan teks tweet berbahasa Inggris.**")
 
         st.write(
             "Bagian ini digunakan untuk memasukkan teks tweet "
-            "berbahasa Inggris yang ingin dianalisis oleh sistem."
+            "yang ingin dianalisis oleh aplikasi."
         )
 
         st.markdown("**Cara menggunakan:**")
@@ -247,75 +264,56 @@ with col1:
         st.write("3. Klik tombol Prediksi Kategori Tweet.")
 
         st.info(
-            "Teks yang dimasukkan akan diproses oleh sistem "
-            "untuk menentukan kategori cyberbullying."
+            "Sistem akan membaca teks yang dimasukkan "
+            "untuk memprediksi kategori cyberbullying."
         )
 
 
-# ----------- KARTU 2: METODE -----------
+# ----------- METODE -----------
 
 with col2:
 
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">⚙️ Metode</div>
-        <div class="card-text">
-            Teks diproses menggunakan TF-IDF dan model klasifikasi yang telah dilatih.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("⚙️ Metode"):
 
-    with st.popover("Lihat Penjelasan", use_container_width=True):
-
-        st.markdown("### ⚙️ Metode Klasifikasi")
+        st.markdown("**Metode klasifikasi Machine Learning**")
 
         st.write(
-            "Sistem menggunakan tahapan pengolahan teks "
-            "dan algoritma Machine Learning."
+            "Aplikasi menggunakan pengolahan teks dan "
+            "algoritma Machine Learning untuk melakukan klasifikasi."
         )
 
         st.markdown("**1. TF-IDF**")
 
         st.write(
-            "TF-IDF mengubah teks tweet menjadi representasi numerik "
+            "Mengubah teks tweet menjadi representasi angka "
             "berdasarkan bobot kata agar dapat diproses oleh model."
         )
 
         st.markdown("**2. Logistic Regression**")
 
         st.write(
-            "Logistic Regression digunakan untuk mengklasifikasikan "
-            "teks ke dalam salah satu dari enam kategori berdasarkan "
-            "pola yang telah dipelajari selama pelatihan."
+            "Digunakan untuk mengklasifikasikan teks ke dalam "
+            "enam kategori berdasarkan pola yang dipelajari "
+            "dari dataset pelatihan."
         )
 
         st.info(
-            "Model terbaik yang digunakan adalah Logistic Regression "
-            "berdasarkan hasil eksperimen Google Colab."
+            "Model terbaik berdasarkan hasil eksperimen "
+            "Google Colab adalah Logistic Regression."
         )
 
 
-# ----------- KARTU 3: HASIL PREDIKSI -----------
+# ----------- HASIL PREDIKSI -----------
 
 with col3:
 
-    st.markdown("""
-    <div class="info-card">
-        <div class="card-title">📊 Hasil Prediksi</div>
-        <div class="card-text">
-            Aplikasi menampilkan kategori prediksi dan skor setiap kategori.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.expander("📊 Hasil Prediksi"):
 
-    with st.popover("Lihat Penjelasan", use_container_width=True):
-
-        st.markdown("### 📊 Hasil Prediksi")
+        st.markdown("**Hasil klasifikasi tweet**")
 
         st.write(
-            "Setelah tombol prediksi ditekan, sistem akan "
-            "menampilkan kategori cyberbullying berdasarkan "
-            "teks tweet yang dimasukkan."
+            "Setelah tombol prediksi ditekan, aplikasi akan "
+            "menampilkan kategori yang diprediksi oleh model."
         )
 
         st.markdown("**Enam kategori klasifikasi:**")
@@ -330,13 +328,13 @@ with col3:
         st.markdown("**Skor Prediksi**")
 
         st.write(
-            "Aplikasi menampilkan persentase probabilitas "
+            "Aplikasi juga menampilkan persentase probabilitas "
             "setiap kategori apabila model mendukung predict_proba."
         )
 
         st.info(
-            "Kategori dengan nilai prediksi tertinggi "
-            "menjadi hasil klasifikasi model."
+            "Kategori dengan probabilitas tertinggi menjadi "
+            "hasil prediksi model."
         )
 
 
@@ -388,7 +386,7 @@ st.markdown(
 
 # ================= CONTOH TWEET =================
 
-with st.expander("Lihat contoh teks untuk pengujian"):
+with st.expander("💡 Lihat contoh teks untuk pengujian"):
 
     st.markdown("**Contoh tweet netral:**")
 
